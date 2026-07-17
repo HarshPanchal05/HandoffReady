@@ -1,0 +1,4 @@
+import { describe,expect,it } from 'vitest'
+import { demoProject } from '../data/demo'
+import { checklistCsv, githubMarkdown, tokensCss, tokensTailwind } from './export'
+describe('exports',()=>{it('creates GitHub issue Markdown',()=>{const md=githubMarkdown(demoProject);expect(md).toContain('# Design Handoff Review');expect(md).toContain('## Accessibility');expect(md).toContain(demoProject.name)});it('escapes checklist CSV',()=>{const csv=checklistCsv(demoProject);expect(csv.split('\n')[0]).toContain('Category');expect(csv).toContain('Responsive Design')});it('converts tokens to CSS',()=>{expect(tokensCss(demoProject.tokens)).toContain('--color-brand-primary: #6456D9;')});it('converts colour tokens to Tailwind',()=>{expect(tokensTailwind(demoProject.tokens)).toContain("'brand-primary': 'var(--color-brand-primary)'")})})

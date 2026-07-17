@@ -1,0 +1,5 @@
+import { describe,expect,it } from 'vitest'
+import { createDefaultChecklist } from '../data/checklist'
+import { demoProject } from '../data/demo'
+import { filterChecklist, validateImageFile, validateProjectImport } from './validation'
+describe('validation and filters',()=>{it('accepts supported images',()=>expect(validateImageFile({type:'image/png',size:1000}).valid).toBe(true));it('rejects unsupported or oversized files',()=>{expect(validateImageFile({type:'image/gif',size:10}).valid).toBe(false);expect(validateImageFile({type:'image/jpeg',size:11*1024*1024}).valid).toBe(false)});it('validates project backups',()=>{expect(validateProjectImport(demoProject).valid).toBe(true);expect(validateProjectImport({name:'broken'}).valid).toBe(false)});it('filters incomplete critical items',()=>{const items=createDefaultChecklist().flatMap(c=>c.items);const result=filterChecklist(items,{criticalOnly:true,incompleteOnly:true});expect(result.length).toBeGreaterThan(0);expect(result.every(i=>i.priority==='Critical'&&!i.completed)).toBe(true)})})

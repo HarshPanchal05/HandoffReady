@@ -1,0 +1,7 @@
+import { z } from 'zod'
+import type { ChecklistItem } from '../types'
+export const validateImageFile=(file:{type:string;size:number})=>{if(!['image/png','image/jpeg','image/webp'].includes(file.type))return{valid:false,error:'Use PNG, JPG, JPEG, or WEBP.'};if(file.size>10*1024*1024)return{valid:false,error:'File must be 10 MB or smaller.'};return{valid:true}}
+const backupSchema=z.object({id:z.string(),name:z.string().min(1),checklist:z.array(z.object({id:z.string(),name:z.string(),weight:z.number(),items:z.array(z.object({id:z.string(),title:z.string()}))})),screens:z.array(z.unknown()),tokens:z.array(z.unknown()),assets:z.array(z.unknown())})
+export const validateProjectImport=(value:unknown)=>{const result=backupSchema.safeParse(value);return result.success?{valid:true as const,data:result.data}:{valid:false as const,error:'This file is not a valid HandoffReady project backup.'}}
+export interface ChecklistFilters{status?:string;priority?:string;assignee?:string;incompleteOnly?:boolean;criticalOnly?:boolean;missingEvidence?:boolean;search?:string}
+export const filterChecklist=(items:ChecklistItem[],f:ChecklistFilters)=>items.filter(i=>(!f.status||f.status==='All'||i.status===f.status)&&(!f.priority||f.priority==='All'||i.priority===f.priority)&&(!f.assignee||i.assignee===f.assignee)&&(!f.incompleteOnly||!i.completed)&&(!f.criticalOnly||i.priority==='Critical')&&(!f.missingEvidence||!i.evidence)&&(!f.search||i.title.toLowerCase().includes(f.search.toLowerCase())))

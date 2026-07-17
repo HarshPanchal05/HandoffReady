@@ -1,0 +1,2 @@
+export function Progress({value,label}: {value:number;label?:string}) { return <div className="progress-wrap" aria-label={label ?? `${value}% complete`}><div className="progress-track"><span style={{width:`${Math.max(0,Math.min(100,value))}%`}} /></div>{label&&<span className="progress-label">{label}</span>}</div> }
+export function ScoreRing({value,size='large'}:{value:number;size?:'small'|'large'}) { return <div className={`score-ring ${size}`} style={{'--score':`${value*3.6}deg`} as React.CSSProperties}><div><strong>{value}%</strong><span>ready</span></div></div> }

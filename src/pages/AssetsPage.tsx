@@ -1,0 +1,17 @@
+import { Check, Download, FileImage, Plus, Search, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '../components/ui/Button'
+import { EmptyState } from '../components/common/EmptyState'
+import { useProject } from '../hooks/useProject'
+import { assetsCsv, download } from '../utils/export'
+import { NotFoundPage } from './NotFoundPage'
+
+export function AssetsPage(){
+  const {project,app}=useProject(); const [search,setSearch]=useState('')
+  if(!project)return <NotFoundPage compact/>
+  const assets=project.assets.filter(a=>a.name.toLowerCase().includes(search.toLowerCase()))
+  const duplicateNames=project.assets.filter((a,i,all)=>all.findIndex(x=>x.name.toLowerCase()===a.name.toLowerCase())!==i).length
+  const update=(id:string,key:'optimized'|'exported'|'final')=>app.updateProject(project.id,p=>({...p,assets:p.assets.map(x=>x.id===id?{...x,[key]:!x[key]}:x)}))
+  const add=()=>{const name=prompt('Asset name');if(name)app.updateProject(project.id,p=>({...p,assets:[...p.assets,{id:crypto.randomUUID(),name,category:'Other',fileType:name.split('.').pop()?.toUpperCase()||'Link',version:'1.0',usage:'',exported:false,optimized:false,final:false,licence:'Review',notes:''}]}))}
+  return <div className="page"><div className="page-heading"><div><span className="eyebrow">Asset handoff</span><h1>Track every deliverable</h1><p>Keep exports, optimization, licensing, and final status visible.</p></div><Button onClick={add}><Plus/>Add asset</Button></div><div className="asset-summary"><article><strong>{project.assets.length}</strong><span>Tracked assets</span></article><article><strong>{project.assets.filter(a=>a.final).length}</strong><span>Marked final</span></article><article><strong>{project.assets.filter(a=>!a.exported).length}</strong><span>Need export</span></article><article className={duplicateNames?'warning':''}><strong>{duplicateNames}</strong><span>Duplicate names</span></article></div><div className="section-toolbar"><div className="search-field"><Search/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search assets"/></div><select><option>All categories</option>{['Logo','Icon','Illustration','Photograph','Background','Animation','Font','Document','Other'].map(x=><option key={x}>{x}</option>)}</select><Button variant="secondary" onClick={()=>download('assets.csv',assetsCsv(project),'text/csv')}><Download/>Download CSV</Button></div>{assets.length?<div className="asset-list">{assets.map(a=><article key={a.id}><span className="asset-icon"><FileImage/></span><div className="asset-main"><strong>{a.name}</strong><span>{a.category} · {a.fileType} · v{a.version}</span><small>{a.usage||'Usage not documented'}</small></div><div className="asset-checks"><button onClick={()=>update(a.id,'optimized')} className={a.optimized?'checked':''}><Check/>Optimized</button><button onClick={()=>update(a.id,'exported')} className={a.exported?'checked':''}><Check/>Exported</button><button onClick={()=>update(a.id,'final')} className={a.final?'checked':''}><Check/>Final</button></div><span className={`licence ${a.licence==='Owned'?'ok':'review'}`}>{a.licence}</span><button className="icon-button" aria-label={`Delete ${a.name}`} onClick={()=>confirm('Delete this asset?')&&app.updateProject(project.id,p=>({...p,assets:p.assets.filter(x=>x.id!==a.id)}))}><Trash2/></button></article>)}</div>:<EmptyState title="No assets found" body="Add a file reference or external link to track its readiness." action={<Button onClick={add}>Add asset</Button>}/>}</div>
+}

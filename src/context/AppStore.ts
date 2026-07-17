@@ -1,0 +1,7 @@
+import { createContext, useContext } from 'react'
+import { createDefaultChecklist } from '../data/checklist'
+import type { AppSettings, DesignToken, Notification, Project } from '../types'
+export interface AppContextValue { projects: Project[]; settings: AppSettings; notifications: Notification[]; updateProject:(id:string, fn:(p:Project)=>Project)=>void; addProject:(project:Project)=>void; deleteProject:(id:string)=>void; duplicateProject:(id:string)=>void; resetDemo:()=>void; setSettings:(settings:AppSettings)=>void; toggleItem:(projectId:string,itemId:string)=>void; addToken:(projectId:string,token:DesignToken)=>void }
+export const AppStore = createContext<AppContextValue | null>(null)
+export const useApp=()=>{const value=useContext(AppStore);if(!value)throw new Error('useApp must be used inside AppProvider');return value}
+export const blankProject=(name:string):Project=>({id:crypto.randomUUID(),name,client:'',description:'',platform:'Responsive web',type:'Dashboard',devices:[],designTool:'Figma',designer:'',priority:'Medium',notes:'',status:'Not ready',archived:false,updatedAt:new Date().toISOString(),createdAt:new Date().toISOString(),checklist:createDefaultChecklist(),members:[],screens:[],tokens:[],assets:[],developerNotes:[],approvals:[{id:crypto.randomUUID(),name:'',role:'Designer',status:'Pending'},{id:crypto.randomUUID(),name:'',role:'Developer',status:'Pending'},{id:crypto.randomUUID(),name:'',role:'Product manager',status:'Pending'},{id:crypto.randomUUID(),name:'',role:'Accessibility reviewer',status:'Pending'}],activity:[],comments:[]})
